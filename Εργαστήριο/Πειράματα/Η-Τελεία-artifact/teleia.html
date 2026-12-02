@@ -76,6 +76,12 @@ pre{overflow-x:auto;font-size:12px;max-height:260px}
   <div>
     <div class="frame" id="frame"><svg class="world" id="world" viewBox="0 0 600 400" role="img" aria-label="Ο κόσμος της Τελείας"></svg></div>
     <div class="strip" id="strip" aria-label="Ιστορικό χρώματος περιγράμματος"></div>
+    <div class="row" id="hist" style="margin-top:8px" hidden>
+      <label for="histR">Ιστορικό</label>
+      <input type="range" id="histR" min="0" max="0" value="0" style="flex:1;min-width:140px">
+      <span class="meta" id="histL"></span>
+      <button id="histNow">Τώρα</button>
+    </div>
     <p class="meta">Λωρίδα: ένα κουτί ανά βήμα · τελεία από πάνω = αλλαγή χρώματος · περίγραμμα = ίδιο χρώμα ξανά · διακεκομμένο = δεν το άγγιξε.</p>
   </div>
   <div>
@@ -205,8 +211,10 @@ function apply(ents,actions){const out=ents.map(e=>({...e})),done=[],rejected=[]
 /* ---------- drawing ---------- */
 const NS="http://www.w3.org/2000/svg";
 function el(t,at){const n=document.createElementNS(NS,t);for(const k in at)if(at[k]!=null)n.setAttribute(k,at[k]);return n}
+let view=null;
 function draw(){const svg=$("world");svg.replaceChildren();if(!S)return;
-  for(const e of[...S.entities].sort((a,b)=>(a.z||0)-(b.z||0))){
+  const W0=view?view.entities:S.entities,F0=view?view.frame:S.frame;
+  for(const e of[...W0].sort((a,b)=>(a.z||0)-(b.z||0))){
     const st={fill:e.fill,stroke:e.stroke,"stroke-width":e.strokeWidth,opacity:e.opacity};let n;
     if(e.shape==="circle")n=el("circle",{...st,cx:e.x,cy:e.y,r:e.r??5});
     else if(e.shape==="ellipse")n=el("ellipse",{...st,cx:e.x,cy:e.y,rx:e.rx??10,ry:e.ry??6});
@@ -218,7 +226,7 @@ function draw(){const svg=$("world");svg.replaceChildren();if(!S)return;
     if(!n)continue;
     const inner=el("g",{class:e.anim&&e.anim!=="none"?"a-"+e.anim:null});inner.appendChild(n);
     const cx=e.x??0,cy=e.y??0,outer=el("g",{transform:e.rotate?`rotate(${e.rotate} ${cx} ${cy})`:null});outer.appendChild(inner);svg.appendChild(outer)}
-  const f=$("frame");if(S.frame&&S.frame!=="none"){f.style.setProperty("--fc",S.frame);f.classList.add("set")}else{f.style.removeProperty("--fc");f.classList.remove("set")}}
+  const f=$("frame");if(F0&&F0!=="none"){f.style.setProperty("--fc",F0);f.classList.add("set")}else{f.style.removeProperty("--fc");f.classList.remove("set")}}
 
 function render(){draw();
   const st=$("status");
@@ -232,7 +240,12 @@ function render(){draw();
   $("cpBack").disabled=!(S&&S.cp);
   $("runMeta").textContent=busy?"Σκέφτεται…":(S?`Το επόμενο σημείο ελέγχου σε ${CP_EVERY-S.since} βήματα.`:"");
   const strip=$("strip");strip.replaceChildren();
+  const snaps=steps.filter(s=>s.snapshot);const hr=$("histR");$("hist").hidden=!snaps.length;hr.max=String(snaps.length);
+  if(!view)hr.value=String(snaps.length);
+  $("histL").textContent=view?`βήμα ${view.n} από ${S.n}`:`τώρα (βήμα ${S?.n??0})`;
   for(const s of steps){const i=document.createElement("i");i.title=`#${s.n} · ${s.frameCall}`;
+    if(s.snapshot){i.style.cursor="pointer";i.onclick=()=>{view={n:s.n,...s.snapshot};render()}}
+    if(view&&view.n===s.n)i.style.outline="2px solid var(--ink)";
     if(s.frameAfter&&s.frameAfter!=="none")i.style.background=s.frameAfter;
     if(s.frameCall==="none")i.classList.add("none");if(s.frameCall==="change")i.classList.add("chg");if(s.frameCall==="same")i.classList.add("same");strip.appendChild(i)}
   const last=steps[steps.length-1];
@@ -322,8 +335,10 @@ function fallback(){try{const v=localStorage.getItem("teleia_state");if(v)S=JSON
 
 /* ---------- controls ---------- */
 $("create").onclick=async()=>{S=fresh($("ver").value,$("mdl").value,$("mem").value);steps=[];S.cp={entities:S.entities,frame:null,recent:[],n:0};await save();render()};
-$("one").onclick=()=>step();
-$("auto").onclick=()=>runAuto();
+$("one").onclick=()=>{view=null;step()};
+$("histR").oninput=e=>{const k=Number(e.target.value),snaps=steps.filter(s=>s.snapshot);if(k>=snaps.length||k<1){view=k<1?{n:0,entities:fresh("A").entities,frame:null}:null}else{const s=snaps[k-1];view={n:s.n,...s.snapshot}}render()};
+$("histNow").onclick=()=>{view=null;render()};
+$("auto").onclick=()=>{view=null;runAuto()};
 $("halt").onclick=()=>{autoRun=false;if(ctl)ctl.abort();render()};
 $("cpGo").onclick=async()=>{S.status="ready";S.since=0;S.cp={entities:S.entities,frame:S.frame,recent:S.recent,n:S.n};await save();render()};
 $("cpBack").onclick=async()=>{if(!S.cp)return;S.entities=S.cp.entities;S.frame=S.cp.frame;S.recent=S.cp.recent;S.status="ready";S.since=0;

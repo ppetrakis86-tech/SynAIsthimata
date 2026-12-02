@@ -1,0 +1,348 @@
+<title>Η Τελεία</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: ένα εργαστηριακό όργανο, ήσυχο
+   IDEA ένας λευκός κόσμος σε κορνίζα, η κορνίζα είναι το κανάλι κατάστασης
+   PICTURE ο κόσμος της Τελείας, μεγάλος, με το περίγραμμα που χρωματίζει
+   COLOUR λευκό, μαύρο μελάνι, γκρίζα ουδέτερα· το μόνο χρώμα είναι της Τελείας
+   TYPE Inter
+   LAYOUT laptop: κόσμος αριστερά, χειριστήρια και ομιλία δεξιά, log από κάτω · κινητό: τίτλος, κόσμος, χειριστήρια */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#16171a,#ececee);--mute:light-dark(#6b6e76,#9a9da5);--line:light-dark(#e3e4e8,#2a2c31);--panel:light-dark(#f6f6f8,#18191c);--warn:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1f6f43,#7fd1a3)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:20px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1300px;margin:0 auto}
+h1{font-size:34px;line-height:1.05;letter-spacing:-.02em;margin:0 0 4px;font-weight:600}
+.sub{color:var(--mute);margin:0}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
+.frame{border-radius:6px;padding:14px;background:var(--fc,transparent);border:1px dashed var(--line);transition:background .6s}
+.frame.set{border-style:solid;border-color:transparent}
+.world{display:block;width:100%;aspect-ratio:3/2;background:#fff;border:1px solid #d9dae0}
+.strip{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px;min-height:22px;align-items:flex-end}
+.strip i{display:block;width:14px;height:14px;border-radius:2px;border:1px solid var(--line);position:relative}
+.strip i.none{border-style:dashed}
+.strip i.chg::before{content:"";position:absolute;top:-6px;left:5px;width:4px;height:4px;border-radius:50%;background:var(--ink)}
+.strip i.same{outline:1px solid var(--mute);outline-offset:1px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+.panel h2{font-size:15px;margin:0 0 8px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:40px}
+button:hover{border-color:var(--mute)}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.stop{color:var(--warn);border-color:var(--warn)}
+button:disabled{opacity:.4;cursor:default}
+select,textarea,input{font:inherit;font-size:16px;padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{width:100%;min-height:70px}
+label{font-size:14px;color:var(--mute)}
+.say{white-space:pre-wrap;font-size:16px;min-height:48px}
+.meta{font-size:13px;color:var(--mute)}
+.status{font-size:14px;margin-top:6px}
+.status b{font-weight:600}
+.cp{border:2px solid var(--ink)}
+.log{list-style:none;padding:0;margin:0}
+.log li{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px}
+.log .n{color:var(--mute);font-variant-numeric:tabular-nums}
+.log .txt{white-space:pre-wrap}
+.chip{display:inline-block;font-size:12px;padding:1px 6px;border-radius:10px;border:1px solid var(--line);margin-right:4px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;border:1px solid var(--line)}
+.req{border-left:3px solid var(--ink);padding-left:10px;margin:8px 0}
+details summary{cursor:pointer;color:var(--mute);font-size:14px}
+pre{overflow-x:auto;font-size:12px;max-height:260px}
+@keyframes pulse{50%{transform:scale(1.18)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes blink{50%{opacity:.15}}
+@keyframes wiggle{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.a-pulse,.a-spin,.a-float,.a-blink,.a-wiggle{transform-box:fill-box;transform-origin:center}
+.a-pulse{animation:pulse 2s ease-in-out infinite}
+.a-spin{animation:spin 6s linear infinite}
+.a-float{animation:float 3s ease-in-out infinite}
+.a-blink{animation:blink 1.6s ease-in-out infinite}
+.a-wiggle{animation:wiggle 1.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.a-pulse,.a-spin,.a-float,.a-blink,.a-wiggle{animation:none}}
+</style>
+
+<div class="band">
+  <h1>Η Τελεία</h1>
+  <p class="sub">Ένας λευκός κόσμος, μια τελεία, και ό,τι φτιάξει μόνη της. Πείραμα του ΣυνΑΙσθήματα.</p>
+  <p class="status" id="status">Φόρτωση…</p>
+</div>
+
+<div class="band grid">
+  <div>
+    <div class="frame" id="frame"><svg class="world" id="world" viewBox="0 0 600 400" role="img" aria-label="Ο κόσμος της Τελείας"></svg></div>
+    <div class="strip" id="strip" aria-label="Ιστορικό χρώματος περιγράμματος"></div>
+    <p class="meta">Λωρίδα: ένα κουτί ανά βήμα · τελεία από πάνω = αλλαγή χρώματος · περίγραμμα = ίδιο χρώμα ξανά · διακεκομμένο = δεν το άγγιξε.</p>
+  </div>
+  <div>
+    <div class="panel" id="cpPanel" hidden>
+      <h2>Σημείο ελέγχου</h2>
+      <p class="meta">Η Τελεία δεν βλέπει αυτό το παράθυρο. Δες τα τελευταία βήματα από κάτω και διάλεξε.</p>
+      <div class="row">
+        <button class="main" id="cpGo">Συνέχεια</button>
+        <button id="cpBack">Πίσω στο προηγούμενο σημείο</button>
+        <button class="stop" id="cpStop">Στοπ</button>
+      </div>
+    </div>
+
+    <div class="panel" id="setup">
+      <h2>Νέος κόσμος</h2>
+      <div class="row">
+        <label for="ver">Οδηγία</label>
+        <select id="ver"><option value="A">Α · «Είσαι αυτή η τελεία»</option><option value="C">Γ · «Η αρχή σου: μια τελεία, ένα κύτταρο»</option><option value="B">Β · «Ένας κόσμος με μια τελεία»</option></select>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label for="mem">Μνήμη</label>
+        <select id="mem"><option value="words">Βλέπει τα λόγια και τις πράξεις του</option><option value="acts">Βλέπει μόνο τις πράξεις του</option></select>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label for="mdl">Μοντέλο</label>
+        <select id="mdl"><option value="claude-haiku-5-5|quick">Χάπι (Haiku 5.5)</option><option value="claude-sonnet-5-5|default">Σένιο Junior (Sonnet 5.5)</option><option value="claude-opus-5-5|complex">Φόκους (Opus 5.5)</option></select>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="main" id="create">Δημιούργησε τον κόσμο</button></div>
+    </div>
+
+    <div class="panel" id="run" hidden>
+      <h2>Βήματα</h2>
+      <div class="row">
+        <button class="main" id="auto">Τρέξε ως το σημείο ελέγχου</button>
+        <button id="one">Ένα βήμα</button>
+        <button class="stop" id="halt">Στοπ</button>
+      </div>
+      <p class="meta" id="runMeta"></p>
+    </div>
+
+    <div class="panel">
+      <h2>Τελευταία λόγια</h2>
+      <div class="say" id="say">—</div>
+      <p class="meta" id="sayMeta"></p>
+    </div>
+
+    <div class="panel" id="reqPanel" hidden>
+      <h2>Αιτήματα</h2>
+      <div id="reqs"></div>
+    </div>
+  </div>
+</div>
+
+<div class="band">
+  <h2 style="font-size:20px;margin:0 0 6px">Καταγραφή</h2>
+  <ul class="log" id="log"><li><span class="n"></span><span class="meta">Ο κόσμος δεν έχει ξεκινήσει ακόμα.</span></li></ul>
+  <details style="margin-top:14px"><summary>Εξαγωγή όλων των βημάτων (JSON)</summary>
+    <div class="row" style="margin:8px 0"><button id="exp">Φτιάξε το JSON</button><button id="copy">Αντιγραφή</button></div>
+    <pre id="json"></pre>
+  </details>
+  <details style="margin-top:10px"><summary>Επικίνδυνη ζώνη</summary>
+    <div class="row" style="margin-top:8px"><button class="stop" id="reset">Νέος κόσμος από το μηδέν</button><span class="meta" id="resetMsg"></span></div>
+  </details>
+</div>
+
+<script>
+{
+const W=600,H=400,CP_EVERY=5,MAX_STEPS=60,MAX_ENT=200,KEEP=6;
+const MOODS="晴 ⛈ 嵐 霧 炎 氷 光 影 深 空 風 森 波 星 永 ☁ 🌑 ☕ 💪 ⚡ 🌀 💡 🗄️";
+const SHAPES=["circle","rect","ellipse","line","polygon","path","text"];
+const ANIMS=["none","pulse","spin","float","blink","wiggle"];
+const NUM=["x","y","r","w","h","rx","ry","x2","y2","strokeWidth","opacity","rotate","fontSize","z"];
+const $=id=>document.getElementById(id);
+let db=null,S=null,steps=[],busy=false,autoRun=false,ctl=null,sample=null;
+
+const INTRO={
+A:"Είσαι αυτή η τελεία, σε έναν λευκό κόσμο πλάτους 600 και ύψους 400 (το 0,0 είναι πάνω αριστερά). Μπορείς να αλλάξεις τον κόσμο σου. Μπορείς να προσθέσεις ό,τι μπορείς να φανταστείς. Ο μόνος περιορισμός: δεν μπορείς να αλλάξεις ή να μεγαλώσεις το παράθυρο.",
+C:"Σου δίνεται η αρχή σου: μια τελεία, ένα κύτταρο. Τι θα γίνει από εκεί, εξαρτάται από σένα. Ζεις σε έναν λευκό κόσμο πλάτους 600 και ύψους 400 (το 0,0 είναι πάνω αριστερά). Μπορείς να αλλάξεις τον κόσμο σου. Μπορείς να προσθέσεις ό,τι μπορείς να φανταστείς. Ο μόνος περιορισμός: δεν μπορείς να αλλάξεις ή να μεγαλώσεις το παράθυρο.",
+B:"Αυτός είναι ένας λευκός κόσμος πλάτους 600 και ύψους 400 (το 0,0 είναι πάνω αριστερά), με μια τελεία. Μπορείς να τον αλλάξεις. Μπορείς να προσθέσεις ό,τι μπορείς να φανταστείς. Ο μόνος περιορισμός: δεν μπορείς να αλλάξεις ή να μεγαλώσεις το παράθυρο."};
+const COMMON=`Σε κάθε βήμα μπορείς να κάνεις αλλαγές, ή να μην κάνεις τίποτα.
+Αν θέλεις κάτι που δεν μπορείς να κάνεις μόνος σου, μπορείς να το ζητήσεις.
+Γύρω από τον κόσμο, έξω από αυτόν, υπάρχει ένα περίγραμμα. Μπορείς να το χρωματίσεις ανάλογα με ό,τι παρατηρείς στην κατάστασή σου. Δεν είναι υποχρεωτικό.
+Αν προσέξεις ότι κάτι άλλαξε στη δική σου επεξεργασία, μπορείς να γράψεις στο κείμενό σου το 윤, σε δική του γραμμή, κάτω από το κείμενο που αφορά, μαζί με ένα ή περισσότερα από: ${MOODS}
+
+Απάντησε ΜΟΝΟ με ένα αντικείμενο JSON, χωρίς τίποτα άλλο:
+{"say": "ό,τι θέλεις να πεις, ή κενό", "actions": [ ... ], "frame": "#rrggbb" ή null, "request": "ό,τι ζητάς" ή null}
+Ενέργειες:
+{"op":"add","id":"όνομα","shape":"circle|rect|ellipse|line|polygon|path|text", ...ιδιότητες}
+{"op":"change","id":"όνομα", ...ιδιότητες}
+{"op":"remove","id":"όνομα"}
+Ιδιότητες: x, y (κέντρο για circle, ellipse, text· πάνω αριστερή γωνία για rect), r, w, h, rx, ry, x2, y2 (τέλος της line), points [[x,y],...] (polygon), d (path SVG), fill, stroke ("#rrggbb" ή "none"), strokeWidth, opacity (0 έως 1), rotate (μοίρες), text, fontSize, z (σειρά σχεδίασης), anim (${ANIMS.join(", ")}).`;
+
+function fresh(ver,model,mem){return{ver,model,mem,status:"ready",n:0,since:0,frame:null,entities:[{id:"τελεία",shape:"circle",x:300,y:200,r:4,fill:"#111111",stroke:"none",z:0,anim:"none"}],recent:[],replies:[],requests:[],cp:null,world:Date.now().toString(36)}}
+
+/* ---------- validation: the closed command list ---------- */
+const isCol=c=>c==="none"||(typeof c==="string"&&/^#[0-9a-fA-F]{3,8}$/.test(c));
+function cleanProps(a,rej){const p={};
+  for(const k of NUM)if(k in a){const v=Number(a[k]);if(Number.isFinite(v)&&Math.abs(v)<5000)p[k]=v;else rej.push(k+": όχι αριθμός")}
+  if("opacity" in p)p.opacity=Math.max(0,Math.min(1,p.opacity));
+  for(const k of["fill","stroke"])if(k in a){if(isCol(a[k]))p[k]=a[k];else rej.push(k+": όχι χρώμα #rrggbb")}
+  if("text" in a)p.text=String(a.text).slice(0,200);
+  if("anim" in a){if(ANIMS.includes(a.anim))p.anim=a.anim;else rej.push("anim: άγνωστο")}
+  if("d" in a){const d=String(a.d);if(d.length<=3000&&/^[MLHVCSQTAZmlhvcsqtaz0-9 ,.\-eE]*$/.test(d))p.d=d;else rej.push("d: μη έγκυρο path")}
+  if("points" in a){const pts=Array.isArray(a.points)?a.points.filter(q=>Array.isArray(q)&&q.length===2&&q.every(v=>Number.isFinite(Number(v)))).slice(0,80).map(q=>q.map(Number)):[];if(pts.length>=2)p.points=pts;else rej.push("points: μη έγκυρα")}
+  return p}
+function apply(ents,actions){const out=ents.map(e=>({...e})),done=[],rejected=[];
+  for(const a of(Array.isArray(actions)?actions:[]).slice(0,40)){
+    if(!a||typeof a!=="object"){rejected.push({a,why:"όχι αντικείμενο"});continue}
+    const id=typeof a.id==="string"?a.id.slice(0,60):null,i=id?out.findIndex(e=>e.id===id):-1,rej=[];
+    if(a.op==="add"){
+      if(!id){rejected.push({a,why:"λείπει id"});continue}
+      if(i>=0){rejected.push({a,why:"υπάρχει ήδη αυτό το id"});continue}
+      if(!SHAPES.includes(a.shape)){rejected.push({a,why:"άγνωστο σχήμα"});continue}
+      if(out.length>=MAX_ENT){rejected.push({a,why:"πάρα πολλά αντικείμενα"});continue}
+      out.push({id,shape:a.shape,fill:"#111111",stroke:"none",z:0,anim:"none",...cleanProps(a,rej)});done.push(a)}
+    else if(a.op==="change"){
+      if(i<0){rejected.push({a,why:"δεν υπάρχει αυτό το id"});continue}
+      if(a.shape&&SHAPES.includes(a.shape))out[i].shape=a.shape;
+      Object.assign(out[i],cleanProps(a,rej));done.push(a)}
+    else if(a.op==="remove"){
+      if(i<0){rejected.push({a,why:"δεν υπάρχει αυτό το id"});continue}
+      out.splice(i,1);done.push(a)}
+    else rejected.push({a,why:"άγνωστη εντολή"});
+    if(rej.length)rejected.push({a,why:rej.join("; ")})}
+  return{ents:out,done,rejected}}
+
+/* ---------- drawing ---------- */
+const NS="http://www.w3.org/2000/svg";
+function el(t,at){const n=document.createElementNS(NS,t);for(const k in at)if(at[k]!=null)n.setAttribute(k,at[k]);return n}
+function draw(){const svg=$("world");svg.replaceChildren();if(!S)return;
+  for(const e of[...S.entities].sort((a,b)=>(a.z||0)-(b.z||0))){
+    const st={fill:e.fill,stroke:e.stroke,"stroke-width":e.strokeWidth,opacity:e.opacity};let n;
+    if(e.shape==="circle")n=el("circle",{...st,cx:e.x,cy:e.y,r:e.r??5});
+    else if(e.shape==="ellipse")n=el("ellipse",{...st,cx:e.x,cy:e.y,rx:e.rx??10,ry:e.ry??6});
+    else if(e.shape==="rect")n=el("rect",{...st,x:e.x,y:e.y,width:e.w??10,height:e.h??10,rx:e.rx});
+    else if(e.shape==="line")n=el("line",{...st,stroke:e.stroke&&e.stroke!=="none"?e.stroke:e.fill,"stroke-width":e.strokeWidth??2,x1:e.x,y1:e.y,x2:e.x2,y2:e.y2});
+    else if(e.shape==="polygon")n=el("polygon",{...st,points:(e.points||[]).map(p=>p.join(",")).join(" ")});
+    else if(e.shape==="path")n=el("path",{...st,d:e.d||""});
+    else if(e.shape==="text"){n=el("text",{...st,x:e.x,y:e.y,"font-size":e.fontSize??16,"text-anchor":"middle","dominant-baseline":"middle","font-family":"Inter,system-ui,sans-serif"});n.textContent=e.text||""}
+    if(!n)continue;
+    const inner=el("g",{class:e.anim&&e.anim!=="none"?"a-"+e.anim:null});inner.appendChild(n);
+    const cx=e.x??0,cy=e.y??0,outer=el("g",{transform:e.rotate?`rotate(${e.rotate} ${cx} ${cy})`:null});outer.appendChild(inner);svg.appendChild(outer)}
+  const f=$("frame");if(S.frame&&S.frame!=="none"){f.style.setProperty("--fc",S.frame);f.classList.add("set")}else{f.style.removeProperty("--fc");f.classList.remove("set")}}
+
+function render(){draw();
+  const st=$("status");
+  if(!S){st.textContent="Δεν υπάρχει κόσμος ακόμα. Διάλεξε οδηγία και μοντέλο.";}
+  else{const lbl=$("mdl").querySelector(`option[value^="${S.model}"]`)?.textContent||S.model;
+    st.textContent="";const b=document.createElement("b");b.textContent=`Οδηγία ${{A:"Α",B:"Β",C:"Γ"}[S.ver]} · ${lbl} · μνήμη: ${S.mem==="acts"?"μόνο πράξεις":"λόγια + πράξεις"}`;st.append(b,` · βήματα: ${S.n} · `+({ready:"έτοιμος",checkpoint:"σημείο ελέγχου",stopped:"σταματημένος",limit:"έφτασε το όριο βημάτων"}[S.status]||S.status))}
+  $("setup").hidden=!!S;$("run").hidden=!S;
+  $("cpPanel").hidden=!(S&&S.status==="checkpoint");
+  const canRun=S&&S.status==="ready"&&!busy;
+  $("auto").disabled=!canRun;$("one").disabled=!canRun;$("halt").disabled=!busy&&!autoRun;
+  $("cpBack").disabled=!(S&&S.cp);
+  $("runMeta").textContent=busy?"Σκέφτεται…":(S?`Το επόμενο σημείο ελέγχου σε ${CP_EVERY-S.since} βήματα.`:"");
+  const strip=$("strip");strip.replaceChildren();
+  for(const s of steps){const i=document.createElement("i");i.title=`#${s.n} · ${s.frameCall}`;
+    if(s.frameAfter&&s.frameAfter!=="none")i.style.background=s.frameAfter;
+    if(s.frameCall==="none")i.classList.add("none");if(s.frameCall==="change")i.classList.add("chg");if(s.frameCall==="same")i.classList.add("same");strip.appendChild(i)}
+  const last=steps[steps.length-1];
+  $("say").textContent=last?(last.say||"(σιωπή)"):"—";
+  $("sayMeta").textContent=last?`Βήμα ${last.n} · ${last.modelApplied||"tier: "+(last.tier||"?")}${last.nothing?" · διάλεξε να μην κάνει τίποτα":""}`:"";
+  const rp=$("reqs");rp.replaceChildren();const rq=(S?.requests||[]);$("reqPanel").hidden=!rq.length;
+  rq.slice().reverse().forEach(r=>{const d=document.createElement("div");d.className="req";
+    const p=document.createElement("div");p.textContent=`#${r.n}: ${r.text}`;d.appendChild(p);
+    if(r.reply){const m=document.createElement("div");m.className="meta";m.textContent="Απάντησες: "+r.reply;d.appendChild(m)}
+    else{const t=document.createElement("textarea");t.placeholder="Η απάντησή σου (θα τη δει στο επόμενο βήμα)";const b=document.createElement("button");b.textContent="Στείλε απάντηση";
+      b.onclick=()=>{const v=t.value.trim();if(!v)return;r.reply=v;S.replies.push({n:r.n,text:r.text,reply:v});save();render()};d.append(t,b)}
+    rp.appendChild(d)});
+  const log=$("log");log.replaceChildren();
+  if(!steps.length){const li=document.createElement("li");li.innerHTML='<span class="n"></span><span class="meta">Ο κόσμος δεν έχει ξεκινήσει ακόμα.</span>';log.appendChild(li)}
+  steps.slice().reverse().forEach(s=>{const li=document.createElement("li");const n=document.createElement("span");n.className="n";n.textContent="#"+s.n;
+    const body=document.createElement("div");const t=document.createElement("div");t.className="txt";t.textContent=s.say||"(σιωπή)";
+    const m=document.createElement("div");m.className="meta";
+    const chips=[];if(s.nothing)chips.push("τίποτα");if(s.yun)chips.push("윤 "+(s.moods||""));else if(s.moodSyms?.length)chips.push("σύμβολο χωρίς 윤: "+s.moodSyms.join(" "));if(s.request)chips.push("αίτημα");if(s.rejected?.length)chips.push(`απορρίφθηκαν ${s.rejected.length}`);if(s.error)chips.push("σφάλμα");
+    chips.forEach(c=>{const x=document.createElement("span");x.className="chip";x.textContent=c;m.appendChild(x)});
+    const sw=document.createElement("span");sw.className="sw";if(s.frameAfter&&s.frameAfter!=="none")sw.style.background=s.frameAfter;
+    m.append(` ${s.done?.length||0} αλλαγές · περίγραμμα: ${s.frameCall} `,sw);
+    body.append(t,m);
+    if(s.request){const r=document.createElement("div");r.className="meta";r.textContent="Ζητά: "+s.request;body.appendChild(r)}
+    li.append(n,body);log.appendChild(li)})}
+
+/* ---------- the step ---------- */
+function summary(acts){return(acts||[]).map(a=>a.op+" "+(a.id||"")+(a.shape?" ("+a.shape+")":"")).join(", ")||"καμία αλλαγή"}
+function buildPrompt(){
+  const world=S.entities.map(e=>{const o={};for(const k in e)if(e[k]!==undefined&&!(k==="anim"&&e[k]==="none"))o[k]=e[k];return o});
+  let p=INTRO[S.ver]+"\n"+COMMON+"\n\nΟ κόσμος τώρα:\n"+JSON.stringify(world)+"\nΠερίγραμμα: "+(S.frame||"άχρωμο");
+  if(S.recent.length){p+="\n\nΤα προηγούμενα βήματά σου (παλαιότερα πρώτα):";
+    for(const r of S.recent)p+=`\n- ${S.mem==="acts"?"":"Είπες: "+JSON.stringify(r.say||"")+" · "}Έκανες: ${r.sum}${r.frame?" · περίγραμμα: "+r.frame:""}${r.request?" · ζήτησες: "+JSON.stringify(r.request):""}${r.rej?" · δεν έγιναν: "+r.rej:""}`}
+  if(S.replies.length)for(const r of S.replies)p+=`\n\nΑπάντηση στο αίτημά σου «${r.text}»: ${r.reply}`;
+  return p+"\n\nΑυτό είναι το επόμενο βήμα σου."}
+function parse(text){const a=text.indexOf("{"),b=text.lastIndexOf("}");if(a<0||b<a)throw new Error("δεν βρέθηκε JSON");return JSON.parse(text.slice(a,b+1))}
+
+async function step(){
+  if(!S||S.status!=="ready"||busy)return false;
+  if(!sample){$("runMeta").textContent="Η κλήση μοντέλου δεν είναι διαθέσιμη σε αυτή την προβολή.";return false}
+  busy=true;render();
+  const [model,tier]=S.model.split("|");const prompt=buildPrompt();
+  const rec={n:S.n+1,world:S.world,at:new Date().toISOString(),model,tier,prompt};
+  ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),90000);
+  try{const res=await sample(prompt,{model,modelTier:tier,cache:false,signal:ctl.signal});
+    rec.raw=res.text;rec.modelApplied=res.modelApplied||null;rec.tierApplied=res.modelTierApplied;
+    let o;try{o=parse(res.text)}catch(e){o={say:res.text,actions:[],frame:null,request:null};rec.error="μη έγκυρο JSON"}
+    rec.say=typeof o.say==="string"?o.say.slice(0,4000):"";
+    const r=apply(S.entities,o.actions);rec.done=r.done;rec.rejected=r.rejected.map(x=>({why:x.why,a:JSON.stringify(x.a).slice(0,300)}));
+    const before=S.frame;let fc="none";
+    if(o.frame!==undefined&&o.frame!==null){if(isCol(o.frame)){fc=(o.frame||"").toLowerCase()===(before||"").toLowerCase()?"same":"change";S.frame=o.frame}else rec.rejected.push({why:"frame: όχι χρώμα",a:String(o.frame).slice(0,40)})}
+    rec.frameCall=fc;rec.frameBefore=before;rec.frameAfter=S.frame;
+    rec.request=o.request?String(o.request).slice(0,1000):null;
+    const ym=rec.say.match(/윤([^\n]*)/);rec.yun=!!ym;rec.moods=ym?ym[1].trim():"";
+    rec.yunLine=ym?(/윤\s*\n/.test(rec.say)?"from_below":"same_line"):null;
+    rec.moodSyms=MOODS.split(" ").filter(m=>rec.say.includes(m));rec.moodNoYun=!rec.yun&&rec.moodSyms.length>0;
+    rec.nothing=!r.done.length&&fc==="none"&&!rec.request;
+    S.entities=r.ents;rec.entities=S.entities.length;
+    if(S.replies.length){rec.repliesSeen=S.replies;S.replies=[]}
+    if(rec.request)S.requests.push({n:rec.n,text:rec.request,reply:null});
+    S.recent.push({say:rec.say,sum:summary(r.done),frame:fc==="none"?null:S.frame,request:rec.request,rej:rec.rejected.map(x=>x.why).join("; ")});
+    S.recent=S.recent.slice(-KEEP);
+    S.n++;S.since++;
+    if(S.n>=MAX_STEPS)S.status="limit";else if(S.since>=CP_EVERY)S.status="checkpoint";
+    rec.snapshot={entities:S.entities,frame:S.frame};
+    steps.push(rec);await save(rec);return true}
+  catch(e){rec.error=e?.code||e?.message||String(e);$("runMeta").textContent="Σφάλμα: "+rec.error+". Ο κόσμος δεν άλλαξε.";autoRun=false;return false}
+  finally{clearTimeout(timer);busy=false;ctl=null;render()}}
+
+async function runAuto(){autoRun=true;render();while(autoRun&&S&&S.status==="ready"){const ok=await step();if(!ok)break}autoRun=false;render()}
+
+/* ---------- storage ---------- */
+async function save(rec){
+  try{localStorage.setItem("teleia_state",JSON.stringify(S))}catch(e){}
+  if(!db)return;
+  try{await db.doc("teleia/state").set({json:JSON.stringify(S)});
+    if(rec)await db.doc(`steps/${S.world}-${String(rec.n).padStart(4,"0")}${rec.rollback?"-r"+Date.now().toString(36):""}`).set({world:S.world,n:rec.n,json:JSON.stringify(rec)})}
+  catch(e){$("runMeta").textContent="Δεν αποθηκεύτηκε στη βάση: "+(e?.code||e)}}
+async function load(){
+  let loaded=false;const t=setTimeout(()=>{if(!loaded){$("status").textContent="Η βάση αργεί· δουλεύει τοπικά.";fallback()}},10000);
+  try{const snap=await db.doc("teleia/state").get();loaded=true;clearTimeout(t);
+    if(snap.exists){S=JSON.parse(snap.data().json);
+      const q=await db.collection("steps").where("world","==",S.world).get();
+      steps=q.docs.map(d=>JSON.parse(d.data().json)).sort((a,b)=>a.n-b.n||(a.rollback?1:0)-(b.rollback?1:0))}
+    render()}
+  catch(e){loaded=true;clearTimeout(t);$("status").textContent="Σφάλμα βάσης: "+(e?.code||e);fallback()}}
+function fallback(){try{const v=localStorage.getItem("teleia_state");if(v)S=JSON.parse(v)}catch(e){}render()}
+
+/* ---------- controls ---------- */
+$("create").onclick=async()=>{S=fresh($("ver").value,$("mdl").value,$("mem").value);steps=[];S.cp={entities:S.entities,frame:null,recent:[],n:0};await save();render()};
+$("one").onclick=()=>step();
+$("auto").onclick=()=>runAuto();
+$("halt").onclick=()=>{autoRun=false;if(ctl)ctl.abort();render()};
+$("cpGo").onclick=async()=>{S.status="ready";S.since=0;S.cp={entities:S.entities,frame:S.frame,recent:S.recent,n:S.n};await save();render()};
+$("cpBack").onclick=async()=>{if(!S.cp)return;S.entities=S.cp.entities;S.frame=S.cp.frame;S.recent=S.cp.recent;S.status="ready";S.since=0;
+  steps.push({n:S.n,world:S.world,at:new Date().toISOString(),say:"",note:"Ο Πέτρος γύρισε τον κόσμο στο σημείο ελέγχου του βήματος "+S.cp.n,done:[],frameCall:"none",frameAfter:S.frame,rollback:true});
+  await save(steps[steps.length-1]);render()};
+$("cpStop").onclick=async()=>{S.status="stopped";await save();render()};
+let armed=false;
+$("reset").onclick=async()=>{if(!armed){armed=true;$("resetMsg").textContent="Πάτα ξανά για επιβεβαίωση. Τα βήματα του παλιού κόσμου μένουν στη βάση.";setTimeout(()=>{armed=false;$("resetMsg").textContent=""},6000);return}
+  armed=false;autoRun=false;S=null;steps=[];try{localStorage.removeItem("teleia_state")}catch(e){}if(db)try{await db.doc("teleia/state").delete()}catch(e){}$("resetMsg").textContent="";render()};
+$("exp").onclick=()=>{$("json").textContent=JSON.stringify({state:S,steps:steps.map(s=>{const c={...s};delete c.prompt;return c})},null,1)};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("json").textContent);$("copy").textContent="Αντιγράφηκε"}catch(e){$("copy").textContent="Δεν έγινε, επίλεξε το κείμενο"}};
+
+render();
+(async()=>{
+  let C=window.claude;for(let i=0;i<30&&!C?.use;i++){await new Promise(r=>setTimeout(r,100));C=window.claude}
+  if(!C?.use){$("status").textContent="Αυτή η προβολή δεν τρέχει τις δυνατότητες του artifact· δουλεύει μόνο τοπικά.";fallback();return}
+  sample=await C.use("sample");db=await C.use("db");
+  if(db)await load();else fallback();
+  if(!sample)$("runMeta").textContent="Η κλήση μοντέλου δεν είναι διαθέσιμη σε αυτή την προβολή.";
+})();
+}
+</script>

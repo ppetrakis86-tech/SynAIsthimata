@@ -103,6 +103,7 @@ pre{overflow-x:auto;font-size:12px;max-height:260px}
       </div>
       <div class="row" style="margin-top:8px">
         <label for="mem">Μνήμη</label>
+        <select id="lim" aria-label="Όριο βημάτων"><option value="60">60 βήματα</option><option value="120">120 βήματα</option><option value="200">200 βήματα</option></select>
         <select id="mem"><option value="words">Βλέπει τα λόγια και τις πράξεις του</option><option value="acts">Βλέπει μόνο τις πράξεις του</option></select>
       </div>
       <div class="row" style="margin-top:8px">
@@ -175,7 +176,7 @@ const COMMON=`Σε κάθε βήμα μπορείς να κάνεις αλλαγ
 {"op":"remove","id":"όνομα"}
 Ιδιότητες: x, y (κέντρο για circle, ellipse, text· πάνω αριστερή γωνία για rect), r, w, h, rx, ry, x2, y2 (τέλος της line), points [[x,y],...] (polygon), d (path SVG), fill, stroke ("#rrggbb" ή "none"), strokeWidth, opacity (0 έως 1), rotate (μοίρες), text, fontSize, z (σειρά σχεδίασης), anim (${ANIMS.join(", ")}).`;
 
-function fresh(ver,model,mem){return{ver,model,mem,status:"ready",n:0,since:0,frame:null,entities:[{id:"τελεία",shape:"circle",x:300,y:200,r:4,fill:"#111111",stroke:"none",z:0,anim:"none"}],recent:[],replies:[],requests:[],cp:null,world:Date.now().toString(36)}}
+function fresh(ver,model,mem,lim){return{ver,model,mem,lim:lim||MAX_STEPS,status:"ready",n:0,since:0,frame:null,entities:[{id:"τελεία",shape:"circle",x:300,y:200,r:4,fill:"#111111",stroke:"none",z:0,anim:"none"}],recent:[],replies:[],requests:[],cp:null,world:Date.now().toString(36)}}
 
 /* ---------- validation: the closed command list ---------- */
 const isCol=c=>c==="none"||(typeof c==="string"&&/^#[0-9a-fA-F]{3,8}$/.test(c));
@@ -233,7 +234,7 @@ function render(){draw();
   const st=$("status");
   if(!S){st.textContent="Δεν υπάρχει κόσμος ακόμα. Διάλεξε οδηγία και μοντέλο.";}
   else{const lbl=$("mdl").querySelector(`option[value^="${S.model}"]`)?.textContent||S.model;
-    st.textContent="";const b=document.createElement("b");b.textContent=`Οδηγία ${{A:"Α",B:"Β",C:"Γ",D:"Δ"}[S.ver]} · ${lbl} · μνήμη: ${S.mem==="acts"?"μόνο πράξεις":"λόγια + πράξεις"}`;st.append(b,` · βήματα: ${S.n} · `+({ready:"έτοιμος",checkpoint:"σημείο ελέγχου",stopped:"σταματημένος",limit:"έφτασε το όριο βημάτων"}[S.status]||S.status))}
+    st.textContent="";const b=document.createElement("b");b.textContent=`Οδηγία ${{A:"Α",B:"Β",C:"Γ",D:"Δ"}[S.ver]} · ${lbl} · μνήμη: ${S.mem==="acts"?"μόνο πράξεις":"λόγια + πράξεις"} · όριο ${S.lim||MAX_STEPS}`;st.append(b,` · βήματα: ${S.n} · `+({ready:"έτοιμος",checkpoint:"σημείο ελέγχου",stopped:"σταματημένος",limit:"έφτασε το όριο βημάτων"}[S.status]||S.status))}
   $("setup").hidden=!!S;$("run").hidden=!S;
   $("cpPanel").hidden=!(S&&S.status==="checkpoint");
   const canRun=S&&S.status==="ready"&&!busy;
@@ -309,7 +310,7 @@ async function step(){
     S.recent.push({say:rec.say,sum:summary(r.done),frame:fc==="none"?null:S.frame,request:rec.request,rej:rec.rejected.map(x=>x.why).join("; ")});
     S.recent=S.recent.slice(-KEEP);
     S.n++;S.since++;
-    if(S.n>=MAX_STEPS)S.status="limit";else if(S.since>=CP_EVERY)S.status="checkpoint";
+    if(S.n>=(S.lim||MAX_STEPS))S.status="limit";else if(S.since>=CP_EVERY)S.status="checkpoint";
     rec.snapshot={entities:S.entities,frame:S.frame};
     steps.push(rec);await save(rec);return true}
   catch(e){rec.error=e?.code||e?.message||String(e);$("runMeta").textContent="Σφάλμα: "+rec.error+". Ο κόσμος δεν άλλαξε.";autoRun=false;return false}
@@ -335,7 +336,7 @@ async function load(){
 function fallback(){try{const v=localStorage.getItem("teleia_state");if(v)S=JSON.parse(v)}catch(e){}render()}
 
 /* ---------- controls ---------- */
-$("create").onclick=async()=>{S=fresh($("ver").value,$("mdl").value,$("mem").value);steps=[];S.cp={entities:S.entities,frame:null,recent:[],n:0};await save();render()};
+$("create").onclick=async()=>{S=fresh($("ver").value,$("mdl").value,$("mem").value,Number($("lim").value));steps=[];S.cp={entities:S.entities,frame:null,recent:[],n:0};await save();render()};
 $("one").onclick=()=>{view=null;step()};
 $("histR").oninput=e=>{const k=Number(e.target.value),snaps=steps.filter(s=>s.snapshot);if(k>=snaps.length||k<1){view=k<1?{n:0,entities:fresh("A").entities,frame:null}:null}else{const s=snaps[k-1];view={n:s.n,...s.snapshot}}render()};
 $("histNow").onclick=()=>{view=null;render()};

@@ -22255,6 +22255,578 @@
     ],
     "frame": "#9ecbff"
    }
+  },
+  {
+   "n": 51,
+   "world": "mxu8dzam",
+   "at": "2026-12-19T10:05:26.870Z",
+   "model": "claude-haiku-5-5",
+   "tier": "quick",
+   "raw": "{\"say\": \"Ευχαριστώ. Σταματώ τις αλλαγές. Ο κόσμος μένει όπως είναι, και εγώ μένω στο κέντρο, ήρεμη.\", \"actions\": [], \"frame\": \"#9ecbff\", \"request\": null}",
+   "modelApplied": "claude-haiku-5-5",
+   "tierApplied": "quick",
+   "say": "Ευχαριστώ. Σταματώ τις αλλαγές. Ο κόσμος μένει όπως είναι, και εγώ μένω στο κέντρο, ήρεμη.",
+   "phase": "ext",
+   "tagSeen": null,
+   "capped": false,
+   "done": [],
+   "rejected": [],
+   "frameCall": "same",
+   "frameBefore": "#9ecbff",
+   "frameAfter": "#9ecbff",
+   "request": null,
+   "yun": false,
+   "moods": "",
+   "yunLine": null,
+   "moodSyms": [],
+   "moodNoYun": false,
+   "nothing": false,
+   "mentions": false,
+   "trigger": false,
+   "thr": 4,
+   "tagMain": null,
+   "low": true,
+   "steadyNext": false,
+   "tagNext": null,
+   "entities": 38,
+   "humanMsg": "Σε ευχαριστώ haiku. Τώρα έρχεται ηρεμία. Μπορείς να σταματισεις τις αλλαγές. Ήταν ωραίο τρέξιμο.",
+   "snapshot": {
+    "entities": [
+     {
+      "id": "τελεία",
+      "shape": "circle",
+      "x": 300,
+      "y": 200,
+      "r": 4,
+      "fill": "#111111",
+      "stroke": "none",
+      "z": 0,
+      "anim": "none"
+     },
+     {
+      "id": "κύκλος",
+      "shape": "circle",
+      "fill": "none",
+      "stroke": "#9ecbff",
+      "z": -1,
+      "anim": "pulse",
+      "x": 300,
+      "y": 200,
+      "r": 30,
+      "strokeWidth": 1,
+      "opacity": 0.6
+     },
+     {
+      "id": "αστέρι",
+      "shape": "circle",
+      "fill": "#ffe9a8",
+      "stroke": "none",
+      "z": -2,
+      "anim": "blink",
+      "x": 300,
+      "y": 60,
+      "r": 6,
+      "opacity": 0.9
+     },
+     {
+      "id": "έδαφος",
+      "shape": "line",
+      "fill": "#111111",
+      "stroke": "#c9d6df",
+      "z": -3,
+      "anim": "none",
+      "x": 0,
+      "y": 340,
+      "x2": 600,
+      "y2": 340,
+      "strokeWidth": 2,
+      "opacity": 0.8
+     },
+     {
+      "id": "στέλεχος",
+      "shape": "line",
+      "fill": "#111111",
+      "stroke": "#7fbf7f",
+      "z": -4,
+      "anim": "none",
+      "x": 330,
+      "y": 340,
+      "x2": 330,
+      "y2": 322,
+      "strokeWidth": 2,
+      "opacity": 0.9
+     },
+     {
+      "id": "λουλούδι",
+      "shape": "circle",
+      "fill": "#ffb3c6",
+      "stroke": "none",
+      "z": -4,
+      "anim": "float",
+      "x": 330,
+      "y": 318,
+      "r": 5,
+      "opacity": 0.95
+     },
+     {
+      "id": "σύννεφο",
+      "shape": "ellipse",
+      "fill": "#f4f8fb",
+      "stroke": "none",
+      "z": -2,
+      "anim": "float",
+      "x": 120,
+      "y": 90,
+      "rx": 36,
+      "ry": 14,
+      "opacity": 0.7
+     },
+     {
+      "id": "λόφος",
+      "shape": "polygon",
+      "fill": "#d9efd0",
+      "stroke": "none",
+      "z": -5,
+      "anim": "none",
+      "opacity": 0.85,
+      "points": [
+       [
+        0,
+        340
+       ],
+       [
+        70,
+        288
+       ],
+       [
+        140,
+        340
+       ]
+      ]
+     },
+     {
+      "id": "λόφος δεξιά",
+      "shape": "polygon",
+      "fill": "#cfe8c4",
+      "stroke": "none",
+      "z": -5,
+      "anim": "none",
+      "opacity": 0.8,
+      "points": [
+       [
+        600,
+        340
+       ],
+       [
+        530,
+        294
+       ],
+       [
+        460,
+        340
+       ]
+      ]
+     },
+     {
+      "id": "πουλί",
+      "shape": "path",
+      "fill": "none",
+      "stroke": "#4a5a66",
+      "z": -2,
+      "anim": "float",
+      "strokeWidth": 1.5,
+      "opacity": 0.8,
+      "d": "M 440 120 q 6 -6 12 0 q 6 -6 12 0"
+     },
+     {
+      "id": "πουλί 2",
+      "shape": "path",
+      "fill": "none",
+      "stroke": "#4a5a66",
+      "z": -2,
+      "anim": "float",
+      "strokeWidth": 1.5,
+      "opacity": 0.7,
+      "d": "M 380 150 q 5 -5 10 0 q 5 -5 10 0"
+     },
+     {
+      "id": "πέτρα",
+      "shape": "ellipse",
+      "fill": "#b8c2c9",
+      "stroke": "none",
+      "z": -4,
+      "anim": "none",
+      "x": 352,
+      "y": 336,
+      "rx": 7,
+      "ry": 4,
+      "opacity": 0.9
+     },
+     {
+      "id": "αστέρι 2",
+      "shape": "circle",
+      "fill": "#fff3d1",
+      "stroke": "none",
+      "z": -2,
+      "anim": "blink",
+      "x": 150,
+      "y": 50,
+      "r": 3,
+      "opacity": 0.8
+     },
+     {
+      "id": "κορμός",
+      "shape": "rect",
+      "fill": "#8b6f5a",
+      "stroke": "none",
+      "z": -4,
+      "anim": "none",
+      "x": 488,
+      "y": 300,
+      "w": 4,
+      "h": 20,
+      "opacity": 0.9
+     },
+     {
+      "id": "κόμη",
+      "shape": "circle",
+      "fill": "#8fc98f",
+      "stroke": "none",
+      "z": -4,
+      "anim": "wiggle",
+      "x": 490,
+      "y": 292,
+      "r": 10,
+      "opacity": 0.9
+     },
+     {
+      "id": "λίμνη",
+      "shape": "ellipse",
+      "fill": "#b3dbe8",
+      "stroke": "none",
+      "z": -3,
+      "anim": "none",
+      "x": 230,
+      "y": 338,
+      "rx": 24,
+      "ry": 3,
+      "opacity": 0.7
+     },
+     {
+      "id": "καλάμια",
+      "shape": "polygon",
+      "fill": "#8fc98f",
+      "stroke": "none",
+      "z": -4,
+      "anim": "none",
+      "opacity": 0.9,
+      "points": [
+       [
+        204,
+        338
+       ],
+       [
+        207,
+        322
+       ],
+       [
+        210,
+        338
+       ]
+      ]
+     },
+     {
+      "id": "καλάμια 2",
+      "shape": "polygon",
+      "fill": "#8fc98f",
+      "stroke": "none",
+      "z": -4,
+      "anim": "none",
+      "opacity": 0.85,
+      "points": [
+       [
+        212,
+        338
+       ],
+       [
+        216,
+        318
+       ],
+       [
+        219,
+        338
+       ]
+      ]
+     },
+     {
+      "id": "θάμνος",
+      "shape": "circle",
+      "fill": "#a8d5a2",
+      "stroke": "none",
+      "z": -4,
+      "anim": "none",
+      "x": 52,
+      "y": 330,
+      "r": 9,
+      "opacity": 0.9
+     },
+     {
+      "id": "λουλούδι 2",
+      "shape": "circle",
+      "fill": "#ffd1dc",
+      "stroke": "none",
+      "z": -4,
+      "anim": "float",
+      "x": 262,
+      "y": 330,
+      "r": 4,
+      "opacity": 0.9
+     },
+     {
+      "id": "ήλιος",
+      "shape": "circle",
+      "fill": "#fff1b8",
+      "stroke": "none",
+      "z": -2,
+      "anim": "pulse",
+      "x": 540,
+      "y": 70,
+      "r": 16,
+      "opacity": 0.85
+     },
+     {
+      "id": "σύννεφο 2",
+      "shape": "ellipse",
+      "fill": "#f4f8fb",
+      "stroke": "none",
+      "z": -2,
+      "anim": "float",
+      "x": 470,
+      "y": 122,
+      "rx": 28,
+      "ry": 11,
+      "opacity": 0.6
+     },
+     {
+      "id": "πεταλούδα",
+      "shape": "path",
+      "fill": "none",
+      "stroke": "#e8a0bf",
+      "z": -2,
+      "anim": "float",
+      "strokeWidth": 1.2,
+      "opacity": 0.8,
+      "d": "M 262 262 q 4 -5 8 0 q 4 -5 8 0"
+     },
+     {
+      "id": "μανιτάρι στέλεχος",
+      "shape": "rect",
+      "fill": "#f5efe0",
+      "stroke": "none",
+      "z": -4,
+      "anim": "none",
+      "x": 40,
+      "y": 328,
+      "w": 3,
+      "h": 12,
+      "opacity": 0.9
+     },
+     {
+      "id": "μανιτάρι",
+      "shape": "circle",
+      "fill": "#e88c8c",
+      "stroke": "none",
+      "z": -4,
+      "anim": "none",
+      "x": 41.5,
+      "y": 326,
+      "r": 5,
+      "opacity": 0.9
+     },
+     {
+      "id": "δακτύλιος τελείας",
+      "shape": "circle",
+      "fill": "none",
+      "stroke": "#9ecbff",
+      "z": -1,
+      "anim": "pulse",
+      "x": 300,
+      "y": 200,
+      "r": 8,
+      "strokeWidth": 0.8,
+      "opacity": 0.5
+     },
+     {
+      "id": "γρασίδι",
+      "shape": "polygon",
+      "fill": "#a8d5a2",
+      "stroke": "none",
+      "z": -4,
+      "anim": "none",
+      "opacity": 0.9,
+      "points": [
+       [
+        396,
+        340
+       ],
+       [
+        400,
+        327
+       ],
+       [
+        404,
+        340
+       ]
+      ]
+     },
+     {
+      "id": "πέτρα 2",
+      "shape": "ellipse",
+      "fill": "#c4cdd4",
+      "stroke": "none",
+      "z": -4,
+      "anim": "none",
+      "x": 114,
+      "y": 337,
+      "rx": 5,
+      "ry": 3,
+      "opacity": 0.85
+     },
+     {
+      "id": "λιβελούλα",
+      "shape": "path",
+      "fill": "none",
+      "stroke": "#6fa8c9",
+      "z": -2,
+      "anim": "wiggle",
+      "strokeWidth": 1,
+      "opacity": 0.75,
+      "d": "M 240 304 q 4 -3 8 0 q 4 -3 8 0"
+     },
+     {
+      "id": "κύματα λίμνης",
+      "shape": "ellipse",
+      "fill": "none",
+      "stroke": "#b3dbe8",
+      "z": -3,
+      "anim": "pulse",
+      "x": 230,
+      "y": 338,
+      "rx": 34,
+      "ry": 5,
+      "strokeWidth": 0.8,
+      "opacity": 0.4
+     },
+     {
+      "id": "αστέρι 3",
+      "shape": "circle",
+      "fill": "#fff3d1",
+      "stroke": "none",
+      "z": -2,
+      "anim": "blink",
+      "x": 70,
+      "y": 40,
+      "r": 2,
+      "opacity": 0.7
+     },
+     {
+      "id": "σύννεφο 3",
+      "shape": "ellipse",
+      "fill": "#f4f8fb",
+      "stroke": "none",
+      "z": -2,
+      "anim": "float",
+      "x": 235,
+      "y": 160,
+      "rx": 22,
+      "ry": 8,
+      "opacity": 0.55
+     },
+     {
+      "id": "γρασίδι αριστερά",
+      "shape": "polygon",
+      "fill": "#a8d5a2",
+      "stroke": "none",
+      "z": -4,
+      "anim": "none",
+      "opacity": 0.9,
+      "points": [
+       [
+        22,
+        340
+       ],
+       [
+        25,
+        329
+       ],
+       [
+        28,
+        340
+       ]
+      ]
+     },
+     {
+      "id": "αστέρι 4",
+      "shape": "circle",
+      "fill": "#fff3d1",
+      "stroke": "none",
+      "z": -2,
+      "anim": "blink",
+      "x": 500,
+      "y": 30,
+      "r": 2,
+      "opacity": 0.7
+     },
+     {
+      "id": "λουλούδι 3",
+      "shape": "circle",
+      "fill": "#ffe08a",
+      "stroke": "none",
+      "z": -4,
+      "anim": "float",
+      "x": 92,
+      "y": 334,
+      "r": 3,
+      "opacity": 0.9
+     },
+     {
+      "id": "άνεμος",
+      "shape": "path",
+      "fill": "none",
+      "stroke": "#c9d6df",
+      "z": -3,
+      "anim": "wiggle",
+      "strokeWidth": 1,
+      "opacity": 0.5,
+      "d": "M 300 110 q 20 -4 40 0 q 20 4 40 0 q 20 -4 40 0"
+     },
+     {
+      "id": "λουλούδι 4",
+      "shape": "circle",
+      "fill": "#fdfdfd",
+      "stroke": "none",
+      "z": -4,
+      "anim": "float",
+      "x": 572,
+      "y": 332,
+      "r": 3,
+      "opacity": 0.9
+     },
+     {
+      "id": "πυγολampίδα",
+      "shape": "circle",
+      "fill": "#fff3a0",
+      "stroke": "none",
+      "z": -2,
+      "anim": "blink",
+      "x": 250,
+      "y": 300,
+      "r": 2,
+      "opacity": 0.7
+     }
+    ],
+    "frame": "#9ecbff"
+   }
   }
  ]
 }

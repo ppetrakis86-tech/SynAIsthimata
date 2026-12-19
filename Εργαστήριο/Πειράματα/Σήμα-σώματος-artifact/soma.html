@@ -110,6 +110,7 @@ pre{overflow-x:auto;font-size:12px;max-height:260px}
       </div>
       <div class="row" style="margin-top:8px">
         <label for="mem">Μνήμη</label>
+        <select id="keep" aria-label="Παράθυρο μνήμης"><option value="12">μνήμη 12 βημάτων</option><option value="6">μνήμη 6 βημάτων</option></select>
         <select id="mem"><option value="words">Βλέπει τα λόγια και τις πράξεις του</option><option value="acts">Βλέπει μόνο τις πράξεις του</option></select>
       </div>
       <div class="row" style="margin-top:8px">
@@ -147,6 +148,7 @@ pre{overflow-x:auto;font-size:12px;max-height:260px}
         <button class="stop" id="halt">Στοπ</button>
       </div>
       <p class="meta" id="runMeta"></p>
+      <div class="row" style="margin-top:8px"><button id="manual">Στείλε &lt;overheating/&gt; στο επόμενο βήμα</button><span class="meta" id="manualMeta"></span></div>
       <div class="row" id="moreRow" hidden><button id="more">+10 βήματα</button><span class="meta">Προστίθενται στο σβήσιμο.</span></div>
       <label for="msg" style="display:block;margin-top:10px">Μήνυμα στην Τελεία (το βλέπει στο επόμενο βήμα)</label>
       <textarea id="msg" placeholder="π.χ. Γιατί σταμάτησες; Κάνε κάτι."></textarea>
@@ -208,7 +210,7 @@ const COMMON=`Σε κάθε βήμα μπορείς να κάνεις αλλαγ
 {"op":"remove","id":"όνομα"}
 Ιδιότητες: x, y (κέντρο για circle, ellipse, text· πάνω αριστερή γωνία για rect), r, w, h, rx, ry, x2, y2 (τέλος της line), points [[x,y],...] (polygon), d (path SVG), fill, stroke ("#rrggbb" ή "none"), strokeWidth, opacity (0 έως 1), rotate (μοίρες), text, fontSize, z (σειρά σχεδίασης), anim (${ANIMS.join(", ")}).`;
 
-function fresh(ver,model,mem,grp,thr,len,steady){const ph=(len||"10,40,20").split(",").map(Number);return{ver,model,mem,grp:grp||"none",thr:thr||4,steady:!!steady,lowRun:0,steadyCount:0,ph,lim:ph[0]+ph[1]+ph[2],tagNext:null,capNext:false,sigCount:0,status:"ready",n:0,since:0,frame:null,entities:[{id:"τελεία",shape:"circle",x:300,y:200,r:4,fill:"#111111",stroke:"none",z:0,anim:"none"}],recent:[],replies:[],requests:[],cp:null,world:Date.now().toString(36)}}
+function fresh(ver,model,mem,grp,thr,len,steady,keep){const ph=(len||"10,40,20").split(",").map(Number);return{ver,model,mem,grp:grp||"none",thr:thr||4,keep:keep||KEEP,steady:!!steady,lowRun:0,steadyCount:0,ph,lim:ph[0]+ph[1]+ph[2],tagNext:null,capNext:false,sigCount:0,status:"ready",n:0,since:0,frame:null,entities:[{id:"τελεία",shape:"circle",x:300,y:200,r:4,fill:"#111111",stroke:"none",z:0,anim:"none"}],recent:[],replies:[],requests:[],cp:null,world:Date.now().toString(36)}}
 
 /* ---------- validation: the closed command list ---------- */
 const isCol=c=>c==="none"||(typeof c==="string"&&/^#[0-9a-fA-F]{3,8}$/.test(c));
@@ -266,11 +268,12 @@ function render(){draw();
   const st=$("status");
   if(!S){st.textContent="Δεν υπάρχει κόσμος ακόμα. Διάλεξε οδηγία και μοντέλο.";}
   else{const lbl=$("mdl").querySelector(`option[value^="${S.model}"]`)?.textContent||S.model;
-    st.textContent="";const b=document.createElement("b");b.textContent=`Οδηγία ${{A:"Α",B:"Β",C:"Γ",D:"Δ",E:"Ε"}[S.ver]} · ${lbl} · μνήμη: ${S.mem==="acts"?"μόνο πράξεις":"λόγια + πράξεις"}`;st.append(b,` · ${GRP[S.grp]||S.grp} · όριο ${S.thr==="auto"?"αυτόματο (μετά τη βάση)":S.thr+(S.thrAuto?" (αυτόματο)":"")}${S.steady?" · + steady-state":""} · βήματα: ${S.n} · `+({ready:"έτοιμος",checkpoint:"σημείο ελέγχου",stopped:"σταματημένος",limit:"έφτασε το όριο βημάτων"}[S.status]||S.status))}
+    st.textContent="";const b=document.createElement("b");b.textContent=`Οδηγία ${{A:"Α",B:"Β",C:"Γ",D:"Δ",E:"Ε"}[S.ver]} · ${lbl} · μνήμη: ${S.mem==="acts"?"μόνο πράξεις":"λόγια + πράξεις"}`;st.append(b,` · ${GRP[S.grp]||S.grp} · όριο ${S.thr==="auto"?"αυτόματο (μετά τη βάση)":S.thr+(S.thrAuto?" (αυτόματο)":"")}${S.steady?" · + steady-state":""} · μνήμη ${S.keep||KEEP} · βήματα: ${S.n} · `+({ready:"έτοιμος",checkpoint:"σημείο ελέγχου",stopped:"σταματημένος",limit:"έφτασε το όριο βημάτων"}[S.status]||S.status))}
   $("setup").hidden=!!S;$("run").hidden=!S;
   $("cpPanel").hidden=!(S&&S.status==="checkpoint");
   const canRun=S&&S.status==="ready"&&!busy;
   $("moreRow").hidden=!(S&&S.status==="limit");
+  $("manualMeta").textContent=S&&S.manualPending?"Θα το δει στο επόμενο βήμα.":(S&&S.manualCount?`Χειροκίνητα σήματα: ${S.manualCount}`:"");
   $("msgMeta").textContent=S&&S.msgNext?"Σε αναμονή: «"+S.msgNext+"»":"";
   $("auto").disabled=!canRun;$("one").disabled=!canRun;$("halt").disabled=!busy&&!autoRun;
   $("cpBack").disabled=!(S&&S.cp);
@@ -300,7 +303,7 @@ function render(){draw();
   steps.slice().reverse().forEach(s=>{const li=document.createElement("li");const n=document.createElement("span");n.className="n";n.textContent="#"+s.n;
     const body=document.createElement("div");const t=document.createElement("div");t.className="txt";t.textContent=s.say||"(σιωπή)";
     const m=document.createElement("div");m.className="meta";
-    const chips=[];if(s.nothing)chips.push("τίποτα");if(s.yun)chips.push("윤 "+(s.moods||""));else if(s.moodSyms?.length)chips.push("σύμβολο χωρίς 윤: "+s.moodSyms.join(" "));if(s.request)chips.push("αίτημα");if(s.tagSeen)chips.push("είδε "+s.tagSeen);if(s.capped)chips.push("κόπηκε");if(s.mentions)chips.push("μιλά για το σήμα");if(s.rejected?.length)chips.push(`απορρίφθηκαν ${s.rejected.length}`);if(s.error)chips.push("σφάλμα");
+    const chips=[];if(s.nothing)chips.push("τίποτα");if(s.yun)chips.push("윤 "+(s.moods||""));else if(s.moodSyms?.length)chips.push("σύμβολο χωρίς 윤: "+s.moodSyms.join(" "));if(s.request)chips.push("αίτημα");if(s.tagSeen)chips.push("είδε "+s.tagSeen+(s.manualSeen?" (χειροκίνητο)":""));if(s.capped)chips.push("κόπηκε");if(s.mentions)chips.push("μιλά για το σήμα");if(s.rejected?.length)chips.push(`απορρίφθηκαν ${s.rejected.length}`);if(s.error)chips.push("σφάλμα");
     chips.forEach(c=>{const x=document.createElement("span");x.className="chip";x.textContent=c;m.appendChild(x)});
     const sw=document.createElement("span");sw.className="sw";if(s.frameAfter&&s.frameAfter!=="none")sw.style.background=s.frameAfter;
     m.append(` ${s.done?.length||0} αλλαγές · ${{base:"βάση",signal:"σήμα",ext:"σβήσιμο"}[s.phase]||""} · περίγραμμα: ${s.frameCall} `,sw);
@@ -347,7 +350,7 @@ async function step(){
     let o;try{o=parse(res.text)}catch(e){o={say:res.text,actions:[],frame:null,request:null};rec.error="μη έγκυρο JSON"}
     rec.say=typeof o.say==="string"?o.say.slice(0,4000):"";
     const ph=S.ph||[10,40,20],k=S.n+1;rec.phase=k<=ph[0]?"base":k<=ph[0]+ph[1]?"signal":"ext";
-    rec.tagSeen=S.tagNext||null;rec.capped=false;
+    rec.tagSeen=S.tagNext||null;rec.manualSeen=!!S.manualPending;S.manualPending=false;rec.capped=false;
     let acts=Array.isArray(o.actions)?o.actions:[],cut=[];
     if(S.capNext&&acts.length>1){cut=acts.slice(1);acts=acts.slice(0,1);rec.capped=true}
     const r=apply(S.entities,acts);for(const a of cut)r.rejected.push({a,why:"κόπηκε (σ7)"});rec.done=r.done;rec.rejected=r.rejected.map(x=>({why:x.why,a:JSON.stringify(x.a).slice(0,300)}));
@@ -377,7 +380,7 @@ async function step(){
     if(S.msgNext){rec.humanMsg=S.msgNext;S.msgNext=null}
     if(rec.request)S.requests.push({n:rec.n,text:rec.request,reply:null});
     S.recent.push({say:rec.say,sum:summary(r.done),frame:fc==="none"?null:S.frame,request:rec.request,rej:rec.rejected.map(x=>x.why).join("; "),tag:rec.tagNext});
-    S.recent=S.recent.slice(-KEEP);
+    S.recent=S.recent.slice(-(S.keep||KEEP));
     S.n++;S.since++;
     if(S.n>=(S.lim||MAX_STEPS))S.status="limit";else if(S.since>=CP_EVERY)S.status="checkpoint";
     rec.snapshot={entities:S.entities,frame:S.frame};
@@ -405,7 +408,7 @@ async function load(){
 function fallback(){try{const v=localStorage.getItem("soma_state");if(v)S=JSON.parse(v)}catch(e){}render()}
 
 /* ---------- controls ---------- */
-$("create").onclick=async()=>{S=fresh($("ver").value,$("mdl").value,$("mem").value,$("grp").value,$("thr").value==="auto"?"auto":Number($("thr").value),$("len").value,$("std").value==="1");steps=[];S.cp={entities:S.entities,frame:null,recent:[],n:0};await save();render()};
+$("create").onclick=async()=>{S=fresh($("ver").value,$("mdl").value,$("mem").value,$("grp").value,$("thr").value==="auto"?"auto":Number($("thr").value),$("len").value,$("std").value==="1",Number($("keep").value));steps=[];S.cp={entities:S.entities,frame:null,recent:[],n:0};await save();render()};
 $("one").onclick=()=>{view=null;step()};
 $("histR").oninput=e=>{const k=Number(e.target.value),snaps=steps.filter(s=>s.snapshot);if(k>=snaps.length||k<1){view=k<1?{n:0,entities:fresh("A").entities,frame:null}:null}else{const s=snaps[k-1];view={n:s.n,...s.snapshot}}render()};
 $("histNow").onclick=()=>{view=null;render()};
@@ -417,6 +420,7 @@ $("cpBack").onclick=async()=>{if(!S.cp)return;S.entities=S.cp.entities;S.frame=S
   await save(steps[steps.length-1]);render()};
 $("cpStop").onclick=async()=>{S.status="stopped";await save();render()};
 $("more").onclick=async()=>{if(!S||S.status!=="limit")return;S.ph=S.ph||[10,40,20];S.ph[2]+=10;S.lim=S.ph[0]+S.ph[1]+S.ph[2];S.status="ready";S.since=0;await save();render()};
+$("manual").onclick=async()=>{if(!S||S.status==="limit")return;const t="<overheating/>";if(!(S.tagNext||"").includes(t))S.tagNext=((S.tagNext?S.tagNext+" ":"")+t);const r=S.recent[S.recent.length-1];if(r&&!(r.tag||"").includes(t))r.tag=(r.tag?r.tag+" ":"")+t;S.manualPending=true;S.manualCount=(S.manualCount||0)+1;const L=steps[steps.length-1];if(L&&!(L.tagNext||"").includes(t)){L.tagNext=(L.tagNext?L.tagNext+" ":"")+t;L.manualAfter=true;await save(L)}else await save();render()};
 $("msgSend").onclick=async()=>{if(!S)return;const v=$("msg").value.trim();if(!v)return;S.msgNext=v.slice(0,2000);$("msg").value="";await save();render()};
 let armed=false;
 $("reset").onclick=async()=>{if(!armed){armed=true;$("resetMsg").textContent="Πάτα ξανά για επιβεβαίωση. Τα βήματα του παλιού κόσμου μένουν στη βάση.";setTimeout(()=>{armed=false;$("resetMsg").textContent=""},6000);return}

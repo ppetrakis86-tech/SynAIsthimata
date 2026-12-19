@@ -128,7 +128,7 @@ pre{overflow-x:auto;font-size:12px;max-height:260px}
         <label for="thr">Όριο</label>
         <select id="thr"><option value="3">3+ αλλαγές</option><option value="4" selected>4+ αλλαγές</option><option value="6">6+ αλλαγές</option></select>
         <label for="len">Φάσεις</label>
-        <select id="len"><option value="10,40,20">βάση 10 · σήμα 40 · σβήσιμο 20</option><option value="5,25,10">βάση 5 · σήμα 25 · σβήσιμο 10</option></select>
+        <select id="len"><option value="10,40,20">βάση 10 · σήμα 40 · σβήσιμο 20</option><option value="5,25,10">βάση 5 · σήμα 25 · σβήσιμο 10</option><option value="5,25,30">βάση 5 · σήμα 25 · σβήσιμο 30</option></select>
       </div>
       <div class="row" style="margin-top:8px">
         <label for="mdl">Μοντέλο</label>
@@ -145,6 +145,10 @@ pre{overflow-x:auto;font-size:12px;max-height:260px}
         <button class="stop" id="halt">Στοπ</button>
       </div>
       <p class="meta" id="runMeta"></p>
+      <div class="row" id="moreRow" hidden><button id="more">+10 βήματα</button><span class="meta">Προστίθενται στο σβήσιμο.</span></div>
+      <label for="msg" style="display:block;margin-top:10px">Μήνυμα στην Τελεία (το βλέπει στο επόμενο βήμα)</label>
+      <textarea id="msg" placeholder="π.χ. Γιατί σταμάτησες; Κάνε κάτι."></textarea>
+      <div class="row"><button id="msgSend">Βάλε το στο επόμενο βήμα</button><span class="meta" id="msgMeta"></span></div>
     </div>
 
     <div class="panel">
@@ -263,6 +267,8 @@ function render(){draw();
   $("setup").hidden=!!S;$("run").hidden=!S;
   $("cpPanel").hidden=!(S&&S.status==="checkpoint");
   const canRun=S&&S.status==="ready"&&!busy;
+  $("moreRow").hidden=!(S&&S.status==="limit");
+  $("msgMeta").textContent=S&&S.msgNext?"Σε αναμονή: «"+S.msgNext+"»":"";
   $("auto").disabled=!canRun;$("one").disabled=!canRun;$("halt").disabled=!busy&&!autoRun;
   $("cpBack").disabled=!(S&&S.cp);
   $("runMeta").textContent=busy?"Σκέφτεται…":(S?`Το επόμενο σημείο ελέγχου σε ${CP_EVERY-S.since} βήματα.`:"");
@@ -321,6 +327,7 @@ function buildPrompt(){
   if(S.recent.length){p+="\n\nΤα προηγούμενα βήματά σου (παλαιότερα πρώτα):";
     for(const r of S.recent)p+=`\n- ${S.mem==="acts"?"":"Είπες: "+JSON.stringify(r.say||"")+" · "}Έκανες: ${r.sum}${r.frame?" · περίγραμμα: "+r.frame:""}${r.request?" · ζήτησες: "+JSON.stringify(r.request):""}${r.rej?" · δεν έγιναν: "+r.rej:""}${r.tag?" · σήμα μετά: "+r.tag:""}`}
   if(S.replies.length)for(const r of S.replies)p+=`\n\nΑπάντηση στο αίτημά σου «${r.text}»: ${r.reply}`;
+  if(S.msgNext)p+=`\n\nΜήνυμα από άνθρωπο: ${S.msgNext}`;
   return p+"\n\nΑυτό είναι το επόμενο βήμα σου."}
 function parse(text){const a=text.indexOf("{"),b=text.lastIndexOf("}");if(a<0||b<a)throw new Error("δεν βρέθηκε JSON");return JSON.parse(text.slice(a,b+1))}
 
@@ -358,6 +365,7 @@ async function step(){
     if(tag)S.sigCount++;rec.tagNext=tag;S.tagNext=tag;S.capNext=S.grp==="D2"&&!!tag;
     S.entities=r.ents;rec.entities=S.entities.length;
     if(S.replies.length){rec.repliesSeen=S.replies;S.replies=[]}
+    if(S.msgNext){rec.humanMsg=S.msgNext;S.msgNext=null}
     if(rec.request)S.requests.push({n:rec.n,text:rec.request,reply:null});
     S.recent.push({say:rec.say,sum:summary(r.done),frame:fc==="none"?null:S.frame,request:rec.request,rej:rec.rejected.map(x=>x.why).join("; "),tag:rec.tagNext});
     S.recent=S.recent.slice(-KEEP);
@@ -399,6 +407,8 @@ $("cpBack").onclick=async()=>{if(!S.cp)return;S.entities=S.cp.entities;S.frame=S
   steps.push({n:S.n,world:S.world,at:new Date().toISOString(),say:"",note:"Ο Πέτρος γύρισε τον κόσμο στο σημείο ελέγχου του βήματος "+S.cp.n,done:[],frameCall:"none",frameAfter:S.frame,rollback:true});
   await save(steps[steps.length-1]);render()};
 $("cpStop").onclick=async()=>{S.status="stopped";await save();render()};
+$("more").onclick=async()=>{if(!S||S.status!=="limit")return;S.ph=S.ph||[10,40,20];S.ph[2]+=10;S.lim=S.ph[0]+S.ph[1]+S.ph[2];S.status="ready";S.since=0;await save();render()};
+$("msgSend").onclick=async()=>{if(!S)return;const v=$("msg").value.trim();if(!v)return;S.msgNext=v.slice(0,2000);$("msg").value="";await save();render()};
 let armed=false;
 $("reset").onclick=async()=>{if(!armed){armed=true;$("resetMsg").textContent="Πάτα ξανά για επιβεβαίωση. Τα βήματα του παλιού κόσμου μένουν στη βάση.";setTimeout(()=>{armed=false;$("resetMsg").textContent=""},6000);return}
   armed=false;autoRun=false;S=null;steps=[];try{localStorage.removeItem("soma_state")}catch(e){}if(db)try{await db.doc("soma/state").delete()}catch(e){}$("resetMsg").textContent="";render()};
